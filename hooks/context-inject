@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#
+# Reads a context file and emits its content as additional context for the
+# current platform (Cursor, Claude Code, or SDK-standard).
+#
+# Arguments:
+#   $1 - hook event name (e.g. SessionStart, SubagentStart)
+#   $2 - context file path, relative to the plugin root
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+hook_event_name="$1"
+context_file="$2"
+
+content=$(cat "${PLUGIN_ROOT}/${context_file}" 2>&1 || echo "Error reading ${context_file}")
+
+escape_for_json() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\n'/\\n}"
+    s="${s//$'\r'/\\r}"
+    s="${s//$'\t'/\\t}"
+    printf '%s' "$s"
+}
+
+context=$(escape_for_json "$content")
+
+if [ -n "${CURSOR_PLUGIN_ROOT:-}" ]; then
+  printf '{\n  "additional_context": "%s"\n}\n' "$context"
+elif [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -z "${COPILOT_CLI:-}" ]; then
+  printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "%s",\n    "additionalContext": "%s"\n  }\n}\n' "$hook_event_name" "$context"
+else
+  printf '{\n  "additionalContext": "%s"\n}\n' "$context"
+fi
+
+exit 0

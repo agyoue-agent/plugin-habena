@@ -1,0 +1,13 @@
+{
+  "name": "Habena",
+  "description": "Harness plugin that holds the reins of agentic coding.",
+  "author": {
+    "name": "agyoue"
+  },
+  "license": "MIT",
+  "dependencies": [
+    { "name": "Epistemica", "marketplace": "metatheoria" },
+    { "name": "Metacognitio", "marketplace": "metatheoria" },
+    { "name": "Cogitostructura", "marketplace": "metatheoria" }
+  ]
+}

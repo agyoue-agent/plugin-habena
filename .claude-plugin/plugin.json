@@ -4,5 +4,10 @@
   "author": {
     "name": "agyoue"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": [
+    { "name": "Epistemica", "marketplace": "metatheoria" },
+    { "name": "Metacognitio", "marketplace": "metatheoria" },
+    { "name": "Cogitostructura", "marketplace": "metatheoria" }
+  ]
 }
